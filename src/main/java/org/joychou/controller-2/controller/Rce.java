@@ -65,7 +65,18 @@ public class Rce {
         StringBuilder sb = new StringBuilder();
 
         try {
-            String[] arrCmd = {"/bin/sh", "-c", cmd};
+            // Allowlist: user input is only compared against fixed values;
+            // only hardcoded commands (no shell, no user data) reach ProcessBuilder.
+            String[] arrCmd;
+            if ("whoami".equals(cmd)) {
+                arrCmd = new String[]{"whoami"};
+            } else if ("date".equals(cmd)) {
+                arrCmd = new String[]{"date"};
+            } else if ("uname".equals(cmd)) {
+                arrCmd = new String[]{"uname"};
+            } else {
+                return "Command not allowed!";
+            }
             ProcessBuilder processBuilder = new ProcessBuilder(arrCmd);
             Process p = processBuilder.start();
             BufferedInputStream in = new BufferedInputStream(p.getInputStream());
